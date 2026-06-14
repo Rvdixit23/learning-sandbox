@@ -96,6 +96,34 @@ python python-async/asy.py
 ```
 
 ### Step 4: Visualizing the Event Loop
-You can review the Mermaid flowchart descriptions of the Event Loop at:
-* [eventLoop.mermaid](file:///home/vishnu/learning-sandbox/python-async/eventLoop.mermaid) (Cooperative multitasking flow)
-* [eventLoopNetwork.mermaid](file:///home/vishnu/learning-sandbox/python-async/eventLoopNetwork.mermaid) (Network/Socket socket polling and timer checks)
+
+Here are the flowcharts describing the inner workings of the Python Event Loop:
+
+#### 1. Cooperative Multitasking Flow
+This diagram documents how the event loop coordinates code execution. It picks a task from the **Ready Queue**, runs it, and checks for `await` expressions. If a task cooperatively yields (via `await`), it is paused and placed back in line; if it runs blockingly (without yielding), it hogs the thread until completion, highlighting why synchronous blocks freeze the program.
+
+```mermaid
+graph TD
+    A[Start Event Loop] --> B[Pick Task from Queue]
+    B --> C{Task Encounters await?}
+    C -- Yes (Non-Blocking) --> D[Pause Task & Move to Queue End]
+    C -- No / Blocks Thread --> E[Run Task to Completion]
+    D --> B
+    E --> F{Queue Empty?}
+    F -- No --> B
+    F -- Yes --> G[Close Event Loop]
+```
+
+#### 2. Network/Socket & Timer Loop Polling
+This diagram explains how the event loop handles non-blocking waits. When no tasks are actively in the **Ready Queue**, the loop queries the operating system (using polling mechanisms like `epoll` or `kqueue`) for expired timers (like `asyncio.sleep`) or sockets containing incoming API data, moving them back to the **Ready Queue** as they fire.
+
+```mermaid
+graph TD
+    A[Event Loop Check] --> B{Any Ready Tasks?}
+    B -- Yes --> C[Run Ready Tasks]
+    B -- No --> D{Any Timers Expired OR Sockets with Data?}
+    D -- Timer Expired --> E[Move Timers to Ready]
+    D -- Socket has Data --> F[Move Socket Task to Ready]
+    E --> A
+    F --> A
+```

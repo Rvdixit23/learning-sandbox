@@ -1,9 +1,0 @@
-graph TD
-    A[Start Event Loop] --> B[Pick Task from Queue]
-    B --> C{Task Encounters await?}
-    C -- Yes (Non-Blocking) --> D[Pause Task & Move to Queue End]
-    C -- No / Blocks Thread --> E[Run Task to Completion]
-    D --> B
-    E --> F{Queue Empty?}
-    F -- No --> B
-    F -- Yes --> G[Close Event Loop]

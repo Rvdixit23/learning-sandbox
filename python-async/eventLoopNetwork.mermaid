@@ -1,8 +1,0 @@
-graph TD
-    A[Event Loop Check] --> B{Any Ready Tasks?}
-    B -- Yes --> C[Run Ready Tasks]
-    B -- No --> D{Any Timers Expired OR Sockets with Data?}
-    D -- Timer Expired --> E[Move Timers to Ready]
-    D -- Socket has Data --> F[Move Socket Task to Ready]
-    E --> A
-    F --> A
